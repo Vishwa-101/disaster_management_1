@@ -1,4 +1,4 @@
-name: Iris MLOps CI/CD
+name: Disaster Severity MLOps CI/CD
 
 on:
   push:
@@ -16,7 +16,7 @@ concurrency:
 
 env:
   PYTHON_VERSION: "3.11"
-  IMAGE_NAME: iris-streamlit-app
+  IMAGE_NAME: disaster-streamlit-app
   MIN_ACCURACY: "0.85"   # minimum champion TEST accuracy
 
 jobs:
@@ -31,13 +31,16 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: requirements-dvc.txt
+          cache-dependency-path: requirements.txt
 
       - name: Install training dependencies
-        run: pip install -r requirements-dvc.txt
+        run: pip install -r requirements.txt
 
       - name: Run DVC pipeline (train, compare, select champion, evaluate)
         run: dvc repro
+
+      - name: Run test suite
+        run: pytest -v
 
       - name: Show metrics
         run: dvc metrics show
@@ -114,24 +117,25 @@ jobs:
           name: model-artifacts
           path: artifacts
 
-      - name: Place model where the Dockerfile expects it
+      - name: Place model and reports where the Dockerfile expects them
         run: |
-          mkdir -p models
+          mkdir -p models reports
           cp artifacts/models/model.pkl models/model.pkl
+          cp -r artifacts/reports/* reports/
 
       - name: Build image
         run: docker build -t $IMAGE_NAME:latest .
 
       - name: Smoke test the container
         run: |
-          docker run -d --name iris-app -p 8501:8501 $IMAGE_NAME:latest
+          docker run -d --name disaster-app -p 8501:8501 $IMAGE_NAME:latest
           for i in $(seq 1 30); do
             if curl -sf http://localhost:8501/_stcore/health; then
               echo; echo "App is healthy"; exit 0
             fi
             sleep 2
           done
-          echo "App did not become healthy"; docker logs iris-app; exit 1
+          echo "App did not become healthy"; docker logs disaster-app; exit 1
 
       - name: Log in to Docker Hub
         if: github.event_name == 'push' && env.HAS_DOCKERHUB == 'true'

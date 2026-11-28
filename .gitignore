@@ -13,4 +13,5 @@ mlflow.db
 .idea/
 /data/ingested/
 /data/processed/
+/data/monitoring/
 /models/

@@ -1,0 +1,56 @@
+{
+    "timestamp": "2026-11-28T09:38:38.115228+00:00",
+    "reference_samples": 15488,
+    "current_samples": 50,
+    "total_features": 4,
+    "drifted_features": 4,
+    "drift_share_pct": 100.0,
+    "dataset_drift_detected": true,
+    "dataset_drift_threshold_pct": 50.0,
+    "features": {
+        "severity_level": {
+            "drift_detected": true,
+            "p_value": 6.39422047331834e-17,
+            "ks_statistic": 0.5869705578512396,
+            "threshold": 0.05,
+            "reference_mean": 5.6271952479338845,
+            "reference_std": 2.8126713143597217,
+            "current_mean": 8.26,
+            "current_std": 0.9340235543068494,
+            "mean_shift": 2.6328047520661153
+        },
+        "affected_population": {
+            "drift_detected": true,
+            "p_value": 1.554169598362977e-51,
+            "ks_statistic": 0.9049896694214876,
+            "threshold": 0.05,
+            "reference_mean": 28537.826058884297,
+            "reference_std": 15478.500252531792,
+            "current_mean": 65142.18,
+            "current_std": 6924.263414082396,
+            "mean_shift": 36604.3539411157
+        },
+        "estimated_economic_loss_usd": {
+            "drift_detected": true,
+            "p_value": 2.591672065111677e-77,
+            "ks_statistic": 0.9710098140495868,
+            "threshold": 0.05,
+            "reference_mean": 4996711.678776472,
+            "reference_std": 3578330.207778547,
+            "current_mean": 17901781.0832,
+            "current_std": 2513020.41386797,
+            "mean_shift": 12905069.404423527
+        },
+        "infrastructure_damage_index": {
+            "drift_detected": true,
+            "p_value": 1.6195622931256148e-45,
+            "ks_statistic": 0.8748063016528925,
+            "threshold": 0.05,
+            "reference_mean": 0.5644085743801653,
+            "reference_std": 0.20753724003383145,
+            "current_mean": 0.9034000000000002,
+            "current_std": 0.04159855766730381,
+            "mean_shift": 0.33899142561983486
+        }
+    }
+}
