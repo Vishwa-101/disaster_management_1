@@ -1,0 +1,14 @@
+{
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0,
+    "champion_cv_accuracy": 0.9999354422207876,
+    "champion_training_accuracy_pct": 100.0,
+    "champion_validation_accuracy_pct": 99.99354422207875,
+    "champion_accuracy_gap_pct": 0.006455777921246408,
+    "champion_model_size_mb": 0.0026121139526367188,
+    "champion_training_time_seconds": 0.016685399998095818,
+    "champion_prediction_time_ms": 1.066205999813974,
+    "test_vs_validation_gap_pct": -0.006455777921246408
+}

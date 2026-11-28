@@ -1,0 +1,31 @@
+# Disaster Event Severity Prediction - pipeline parameters (tracked by DVC)
+test_size: 0.2
+random_state: 42
+cv_folds: 5
+n_trials: 10                # Optuna trials per model (raise to 20-30 for a deeper search)
+experiment_name: Disaster_Pipeline
+
+# Model inputs. To run the realistic "no severity" version, delete the first line:
+# severity_level >= 7 is always a major disaster in this synthetic dataset, so with it
+# every model scores ~100%.
+features:
+  - severity_level
+  - affected_population
+  - estimated_economic_loss_usd
+  - infrastructure_damage_index
+
+selection:
+  max_accuracy_gap_pct: 3.0          # train - validation gap must be strictly below this
+  accuracy_tolerance_pct: 0.5        # finalists = within this many pp of the best validation accuracy
+  gap_penalty_in_search: true        # steer Optuna away from overfit configurations
+  gap_penalty_weight: 1.0
+  fallback_if_none_eligible: smallest_gap
+  weights:                           # tie-break cost among finalists (lower is better)
+    model_size_mb: 0.4
+    training_time_seconds: 0.3
+    prediction_time_ms: 0.3
+
+measurement:
+  training_time_repeats: 3
+  prediction_n_samples: 50
+  prediction_repeats: 3

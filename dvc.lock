@@ -1,0 +1,178 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: data/raw/synthetic_disaster_events_2025.csv
+      hash: md5
+      md5: 4740472d56d48aa21b1f7cbd106af4a6
+      size: 2117253
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 28c4b3af7245b659af295c0220137065
+      size: 1690
+    params:
+      params.yaml:
+        features:
+        - severity_level
+        - affected_population
+        - estimated_economic_loss_usd
+        - infrastructure_damage_index
+    outs:
+    - path: data/ingested/disaster.csv
+      hash: md5
+      md5: b16a05ca9720c64ed17f9fdcfb4fa4a1
+      size: 526244
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/ingested/disaster.csv
+      hash: md5
+      md5: b16a05ca9720c64ed17f9fdcfb4fa4a1
+      size: 526244
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 5a55de526ab84956f396adfee911efc9
+      size: 1462
+    params:
+      params.yaml:
+        random_state: 42
+        test_size: 0.2
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: e27cb064cc65247c5e8fed2ff138c5aa
+      size: 103436
+    - path: data/processed/train.csv
+      hash: md5
+      md5: a21c7c949bca0f55a138b95cfe4bd663
+      size: 412744
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: e27cb064cc65247c5e8fed2ff138c5aa
+      size: 103436
+    - path: data/processed/train.csv
+      hash: md5
+      md5: a21c7c949bca0f55a138b95cfe4bd663
+      size: 412744
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: 6e806df51318c1652c37e06d81ce4895
+      size: 1873
+    params:
+      params.yaml:
+        features:
+        - severity_level
+        - affected_population
+        - estimated_economic_loss_usd
+        - infrastructure_damage_index
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 527debf9f922d73c050d438908103656
+      size: 95674
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: fc5e7036495040b2243f6db0462745d1
+      size: 381750
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 8cd1e7d808c9b9b29833dc50ed271c64
+      size: 11635
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 7bfe5f2ddbf6f870bf569f7cda6c48fa
+      size: 46483
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: fc5e7036495040b2243f6db0462745d1
+      size: 381750
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 7bfe5f2ddbf6f870bf569f7cda6c48fa
+      size: 46483
+    - path: src/model_building.py
+      hash: md5
+      md5: 6d19783e6a3b775e7425adf42ddac0f9
+      size: 22188
+    params:
+      params.yaml:
+        cv_folds: 5
+        experiment_name: Disaster_Pipeline
+        measurement:
+          training_time_repeats: 3
+          prediction_n_samples: 50
+          prediction_repeats: 3
+        n_trials: 10
+        random_state: 42
+        selection:
+          max_accuracy_gap_pct: 3.0
+          accuracy_tolerance_pct: 0.5
+          gap_penalty_in_search: true
+          gap_penalty_weight: 1.0
+          fallback_if_none_eligible: smallest_gap
+          weights:
+            model_size_mb: 0.4
+            training_time_seconds: 0.3
+            prediction_time_ms: 0.3
+    outs:
+    - path: models
+      hash: md5
+      md5: 4021758b6ba96a49aac38e3c339ec010.dir
+      size: 1912418
+      nfiles: 7
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 6c2e8826a406cdd1cf3b736319d2f883
+      size: 529
+    - path: reports/model_comparison.md
+      hash: md5
+      md5: 714b7c1b869d71b9fe0ad14c090b1592
+      size: 761
+    - path: reports/model_selection.json
+      hash: md5
+      md5: fab20df9ee3e5dd6b1f84b868b90d1ba
+      size: 6063
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 527debf9f922d73c050d438908103656
+      size: 95674
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 8cd1e7d808c9b9b29833dc50ed271c64
+      size: 11635
+    - path: models
+      hash: md5
+      md5: 4021758b6ba96a49aac38e3c339ec010.dir
+      size: 1912418
+      nfiles: 7
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 6c2e8826a406cdd1cf3b736319d2f883
+      size: 529
+    - path: reports/model_selection.json
+      hash: md5
+      md5: fab20df9ee3e5dd6b1f84b868b90d1ba
+      size: 6063
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: 0e6f932181809f5e33c86ca383f4ca19
+      size: 7040
+    outs:
+    - path: reports/evaluation_details.json
+      hash: md5
+      md5: 4ce196b04248876d8a7ee3a6269f71bf
+      size: 5967
+    - path: reports/metrics.json
+      hash: md5
+      md5: 099d2fe21efe0f8e10af84dd4840106f
+      size: 541

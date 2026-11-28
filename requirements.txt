@@ -1,0 +1,10 @@
+numpy
+pandas
+scikit-learn
+joblib
+pyyaml
+optuna
+mlflow>=3.0
+cloudpickle
+streamlit>=1.35
+dvc
